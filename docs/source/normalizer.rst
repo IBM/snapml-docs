@@ -82,8 +82,8 @@ snapml.preprocessing.Normalizer
 
       :param input_features: Input features.
 
-         * If ``input_features is None``, then ``feature_names_in_`` is used as input feature names if it is defined. If ``feature_names_in_`` is not defined, then the default names ``[x0, x1, ..., x(n_features_in_ - 1)]`` are generated based on the number of input features.
-         * If ``input_features`` is an array-like, then it must match ``feature_names_in_`` if ``feature_names_in_`` is defined; otherwise a ``ValueError`` is raised.
+         * If ``input_features`` is None, then ``feature_names_in_`` is used as input feature names. If ``feature_names_in_`` is not defined, then the following input feature names are generated: ``["x0", "x1", ..., "x(n_features_in_ - 1)"]``.
+         * If ``input_features`` is an array-like, then ``input_features`` must match ``feature_names_in_`` if ``feature_names_in_`` is defined.
       :type input_features: array-like of str or None, default=None
       :returns: **feature_names_out** -- Transformed feature names.
       :rtype: ndarray of str objects
@@ -124,16 +124,18 @@ snapml.preprocessing.Normalizer
 
    .. py:method:: set_transform_request(*, copy=None)
 
-      Request metadata passed to the ``transform`` method.
+      Configure whether metadata should be requested to be passed to the ``transform`` method.
 
-      Note that this method is only relevant if metadata routing is enabled (``sklearn.set_config(enable_metadata_routing=True)``). A ``RuntimeError`` is raised otherwise.
+      Note that this method is only relevant when this estimator is used as a sub-estimator within a meta-estimator and metadata routing is enabled with ``enable_metadata_routing=True`` (see ``sklearn.set_config``).
 
-      :param copy: Metadata routing for ``copy`` parameter in ``transform``. Supported values:
+      The options for each parameter are:
 
-         * ``True`` : Metadata is requested and passed to ``transform`` when provided. The request is ignored if the metadata is not provided.
-         * ``False`` : Metadata is not requested and the meta-estimator does not pass it to ``transform``.
-         * ``None`` : The existing request for ``copy`` is left unchanged.
-         * ``str`` : Metadata should be passed to the meta-estimator with this given alias instead of the original name.
+      * ``True`` : metadata is requested, and passed to ``transform`` if provided. The request is ignored if metadata is not provided.
+      * ``False`` : metadata is not requested and the meta-estimator will not pass it to ``transform``.
+      * ``None`` : metadata is not requested, and the meta-estimator will raise an error if the user provides it.
+      * ``str`` : metadata should be passed to the meta-estimator with this given alias instead of the original name.
+
+      :param copy: Metadata routing for ``copy`` parameter in ``transform``.
       :type copy: bool, None, or str, default=None
       :returns: **self** -- Estimator instance.
       :rtype: object

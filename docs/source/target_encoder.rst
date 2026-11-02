@@ -16,20 +16,25 @@ snapml.preprocessing.TargetEncoder
        * ``list`` : ``categories[i]`` holds the categories expected of the ``i``-th column. The passed categories should not mix strings and numeric values within a single feature, and should be sorted in case of numeric values.
 
    target_type : {'auto', 'continuous', 'binary', 'multiclass'}, default='auto'
-       Type of target. If ``'auto'``, the type is inferred from ``y``.
+       Type of target.
+
+       * ``'auto'`` : Type of target is inferred from ``y``.
+       * ``'continuous'`` : Continuous target.
+       * ``'binary'`` : Binary target.
+       * ``'multiclass'`` : Multiclass target.
 
        .. note::
 
-          The type of target inferred with ``'auto'`` may not be the desired target type used for modeling. For example, if the target consists of integers between 0 and 100, then the type is inferred as ``'multiclass'``, even though the problem is a regression. In that case, set ``target_type='continuous'`` explicitly to specify a regression problem. The selected target type can be checked with the ``target_type_`` attribute.
+          The type of target inferred with ``'auto'`` may not be the desired target type used for modeling. For example, if the target consisted of integers between 0 and 100, then the type will be inferred as ``'multiclass'``. In this case, setting ``target_type='continuous'`` will specify the target as a regression problem. The ``target_type_`` attribute gives the target type used by the encoder.
 
    smooth : 'auto' or float >= 0.0, default='auto'
-       The amount of mixing of the category target average and the overall target average. A higher value leads to more regularisation towards the global mean. If ``'auto'``, the smoothing value is determined by an empirical Bayes estimate.
+       The amount of mixing of the target mean conditioned on the value of the category with the global target mean. A larger ``smooth`` value will put more weight on the global target mean. If ``'auto'``, then ``smooth`` is set to an empirical Bayes estimate.
 
    cv : int, default=5
-       Determines the number of cross-validation folds used to encode the training data during :meth:`fit_transform`. It accepts an integer specifying the number of folds. :class:`~sklearn.model_selection.KFold` is used for continuous targets and :class:`~sklearn.model_selection.StratifiedKFold` is used for all other target types.
+       Determines the number of cross-validation folds used for the internal cross fitting during :meth:`fit_transform`. It is an integer specifying the number of folds. If ``target_type`` is ``'continuous'``, ``KFold`` is used, otherwise ``StratifiedKFold`` is used.
 
    shuffle : bool, default=True
-       Whether to shuffle the data before splitting it into folds during :meth:`fit_transform`. Note that the samples within each split are not shuffled. This parameter only applies when ``cv`` is an integer.
+       Whether to shuffle the data in :meth:`fit_transform` before splitting into folds. Note that the samples within each split will not be shuffled. Only applies if ``cv`` is an int.
 
    random_state : int, RandomState instance or None, default=None
        Controls the pseudo-random generator used to shuffle the data.
@@ -43,7 +48,7 @@ snapml.preprocessing.TargetEncoder
        Encodings learned for each feature category.
 
    target_type_ : str
-       Type of target. It is the inferred type if ``target_type='auto'``, otherwise the type explicitly specified by the user. One of ``'binary'``, ``'multiclass'`` or ``'continuous'``.
+       Type of target used by the encoder: ``'binary'``, ``'multiclass'`` or ``'continuous'``. It is inferred from ``y`` when ``target_type='auto'``, otherwise it is the value specified in ``target_type``.
 
    target_mean_ : float
        The overall mean of the target.
@@ -91,7 +96,7 @@ snapml.preprocessing.TargetEncoder
 
       Fit to data, then transform it.
 
-      The fit and transform are done using cross-fitting, which prevents target leakage and overfitting during training. The training data is split into ``cv`` folds; the encodings used to transform each fold are learned on the remaining folds. As a result, ``fit_transform(X, y)`` does not yield the same result as ``fit(X, y).transform(X)``, and ``fit_transform`` should be used to encode the training data.
+      The fit and transform are done using cross-fitting, which prevents target leakage and overfitting during training. ``fit(X, y).transform(X)`` does not equal ``fit_transform(X, y)`` because a cross fitting scheme is used in ``fit_transform`` for encoding. ``fit_transform`` should be used to encode the training data.
 
       :param X: The data to encode.
       :type X: array-like of shape ``(n_samples, n_features)``

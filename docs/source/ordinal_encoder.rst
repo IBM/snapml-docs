@@ -36,7 +36,7 @@ snapml.preprocessing.OrdinalEncoder
    max_categories : int, default=None
        Specifies an upper limit to the number of output categories for each input feature when considering infrequent categories. If there are infrequent categories, ``max_categories`` includes the category representing the infrequent categories along with the frequent categories. If ``None``, there is no limit to the number of output features.
 
-       ``max_categories`` do **not** take into account missing or unknown categories. Setting ``unknown_value`` or ``encoded_missing_value`` to an integer will increase the number of unique integer codes by one each. This can result in up to ``max_categories + 2`` integer codes.
+       ``max_categories`` do not take into account missing or unknown categories. Setting ``unknown_value`` or ``encoded_missing_value`` to an integer will increase the number of unique integer codes by one each. This can result in up to ``max_categories + 2`` integer codes.
 
    Attributes
    ----------
@@ -102,7 +102,7 @@ snapml.preprocessing.OrdinalEncoder
 
       :param input_features: Input features.
 
-         * If ``input_features is None``, then ``feature_names_in_`` is used as input feature names if it is defined. If ``feature_names_in_`` is not defined, then the default names ``[x0, x1, ..., x(n_features_in_ - 1)]`` are generated based on the number of input features.
+         * If ``input_features`` is None, then ``feature_names_in_`` is used as input feature names. If ``feature_names_in_`` is not defined, then the following input feature names are generated: ``["x0", "x1", ..., "x(n_features_in_ - 1)"]``.
          * If ``input_features`` is an array-like, then its length must equal ``n_features_in_``; otherwise a ``ValueError`` is raised. The supplied names are returned as the output feature names.
       :type input_features: array-like of str or None, default=None
       :returns: **feature_names_out** -- Transformed feature names.

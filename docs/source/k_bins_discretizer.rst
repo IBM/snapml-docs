@@ -38,10 +38,10 @@ snapml.preprocessing.KBinsDiscretizer
    Attributes
    ----------
    bin_edges_ : ndarray of ndarray of shape (n_features)
-       The edges of each bin. Contain arrays of shape ``(n_bins_ + 1)``. A feature with identical values in all samples gets a single bin with edges ``[-inf, inf]`` and a warning is raised.
+       The edges of each bin. Contain arrays of varying shapes ``(n_bins_, )``. Ignored features will have empty arrays.
 
    n_bins_ : ndarray of shape (n_features), dtype=np.int_
-       Number of bins for each feature. Bins with widths less than or equal to ``1e-8`` are removed with a warning, so ``n_bins_`` can be smaller than the requested ``n_bins``. With ``strategy='kmeans'`` only the narrow bins are removed; with ``strategy='quantile'`` the feature collapses to a single bin ``[-inf, inf]``.
+       Number of bins per feature. Bins whose width are too small (i.e., <= 1e-8) are removed with a warning.
 
    n_features_in_ : int
        Number of features seen during :meth:`fit`.
@@ -115,8 +115,8 @@ snapml.preprocessing.KBinsDiscretizer
 
       :param input_features: Input features.
 
-         * If ``input_features is None``, then ``feature_names_in_`` is used as input feature names if it is defined. If ``feature_names_in_`` is not defined, then the default names ``[x0, x1, ..., x(n_features_in_ - 1)]`` are generated based on the number of input features.
-         * If ``input_features`` is an array-like, then it must match ``feature_names_in_`` if ``feature_names_in_`` is defined; otherwise a ``ValueError`` is raised.
+         * If ``input_features`` is None, then ``feature_names_in_`` is used as input feature names. If ``feature_names_in_`` is not defined, then the following input feature names are generated: ``["x0", "x1", ..., "x(n_features_in_ - 1)"]``.
+         * If ``input_features`` is an array-like, then ``input_features`` must match ``feature_names_in_`` if ``feature_names_in_`` is defined. Otherwise, a ``ValueError`` is raised.
       :type input_features: array-like of str or None, default=None
       :returns: **feature_names_out** -- Transformed feature names.
       :rtype: ndarray of str objects
@@ -141,7 +141,7 @@ snapml.preprocessing.KBinsDiscretizer
 
       Transform discretized data back to original feature space.
 
-      Note that this function does not regenerate the original data due to discretization rounding: each bin index is mapped to the center of its bin, so the original values cannot be reconstructed exactly.
+      Note that this function does not regenerate the original data due to discretization rounding.
 
       :param Xt: Transformed data in the binned space.
       :type Xt: array-like of shape ``(n_samples, n_features)``
@@ -150,16 +150,18 @@ snapml.preprocessing.KBinsDiscretizer
 
    .. py:method:: set_fit_request(*, sample_weight=None)
 
-      Request metadata passed to the ``fit`` method.
+      Configure whether metadata should be requested to be passed to the ``fit`` method.
 
-      Note that this method is only relevant if metadata routing is enabled (``sklearn.set_config(enable_metadata_routing=True)``). A ``RuntimeError`` is raised otherwise.
+      Note that this method is only relevant when this estimator is used as a sub-estimator within a meta-estimator and metadata routing is enabled with ``enable_metadata_routing=True`` (see ``sklearn.set_config``).
 
-      :param sample_weight: Metadata routing for ``sample_weight`` parameter in ``fit``. Supported values:
+      The options for each parameter are:
 
-         * ``True`` : Metadata is requested and passed to ``fit`` when provided. The request is ignored if the metadata is not provided.
-         * ``False`` : Metadata is not requested and the meta-estimator does not pass it to ``fit``.
-         * ``None`` : Metadata is not requested, and the meta-estimator raises an error if the user provides it.
-         * ``str`` : Metadata should be passed to the meta-estimator with this given alias instead of the original name.
+      * ``True`` : metadata is requested, and passed to ``fit`` if provided. The request is ignored if metadata is not provided.
+      * ``False`` : metadata is not requested and the meta-estimator will not pass it to ``fit``.
+      * ``None`` : metadata is not requested, and the meta-estimator will raise an error if the user provides it.
+      * ``str`` : metadata should be passed to the meta-estimator with this given alias instead of the original name.
+
+      :param sample_weight: Metadata routing for ``sample_weight`` parameter in ``fit``.
       :type sample_weight: bool, None, or str, default=None
       :returns: **self** -- Estimator instance.
       :rtype: object
