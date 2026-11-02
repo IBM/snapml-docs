@@ -80,17 +80,13 @@ snapml.preprocessing.Normalizer
 
       Get output feature names for transformation.
 
-      :param input_features: Input features. If None, feature names seen during :meth:`fit` are used.
+      :param input_features: Input features.
+
+         * If ``input_features is None``, then ``feature_names_in_`` is used as input feature names if it is defined. If ``feature_names_in_`` is not defined, then the default names ``[x0, x1, ..., x(n_features_in_ - 1)]`` are generated based on the number of input features.
+         * If ``input_features`` is an array-like, then it must match ``feature_names_in_`` if ``feature_names_in_`` is defined; otherwise a ``ValueError`` is raised.
       :type input_features: array-like of str or None, default=None
       :returns: **feature_names_out** -- Transformed feature names.
       :rtype: ndarray of str objects
-
-   .. py:method:: get_metadata_routing()
-
-      Get metadata routing of this object.
-
-      :returns: **routing** -- A ``MetadataRequest`` encapsulating routing information.
-      :rtype: MetadataRequest
 
    .. py:method:: get_params(deep=True)
 
@@ -123,6 +119,22 @@ snapml.preprocessing.Normalizer
 
       Set the parameters of this estimator.
 
+      :returns: **self** -- Estimator instance.
+      :rtype: object
+
+   .. py:method:: set_transform_request(*, copy=None)
+
+      Request metadata passed to the ``transform`` method.
+
+      Note that this method is only relevant if metadata routing is enabled (``sklearn.set_config(enable_metadata_routing=True)``). A ``RuntimeError`` is raised otherwise.
+
+      :param copy: Metadata routing for ``copy`` parameter in ``transform``. Supported values:
+
+         * ``True`` : Metadata is requested and passed to ``transform`` when provided. The request is ignored if the metadata is not provided.
+         * ``False`` : Metadata is not requested and the meta-estimator does not pass it to ``transform``.
+         * ``None`` : The existing request for ``copy`` is left unchanged.
+         * ``str`` : Metadata should be passed to the meta-estimator with this given alias instead of the original name.
+      :type copy: bool, None, or str, default=None
       :returns: **self** -- Estimator instance.
       :rtype: object
 

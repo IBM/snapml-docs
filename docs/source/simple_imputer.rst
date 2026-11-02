@@ -91,17 +91,13 @@ snapml.preprocessing.SimpleImputer
 
       Get output feature names for transformation.
 
-      :param input_features: Input features. If None, feature names seen during :meth:`fit` are used.
+      :param input_features: Input features.
+
+         * If ``input_features is None``, then ``feature_names_in_`` is used as input feature names if it is defined. If ``feature_names_in_`` is not defined, then the default names ``[x0, x1, ..., x(n_features_in_ - 1)]`` are generated based on the number of input features.
+         * If ``input_features`` is an array-like, then it must match ``feature_names_in_`` if ``feature_names_in_`` is defined; otherwise a ``ValueError`` is raised.
       :type input_features: array-like of str or None, default=None
       :returns: **feature_names_out** -- Transformed feature names.
       :rtype: ndarray of str objects
-
-   .. py:method:: get_metadata_routing()
-
-      Get metadata routing of this object.
-
-      :returns: **routing** -- A ``MetadataRequest`` encapsulating routing information.
-      :rtype: MetadataRequest
 
    .. py:method:: get_params(deep=True)
 

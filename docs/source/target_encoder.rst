@@ -13,19 +13,23 @@ snapml.preprocessing.TargetEncoder
        Categories (unique values) per feature:
 
        * ``'auto'`` : Determine categories automatically from the training data.
-       * ``list`` : ``categories[i]`` holds the categories expected of the ``i``-th column.
+       * ``list`` : ``categories[i]`` holds the categories expected of the ``i``-th column. The passed categories should not mix strings and numeric values within a single feature, and should be sorted in case of numeric values.
 
    target_type : {'auto', 'continuous', 'binary', 'multiclass'}, default='auto'
-       Type of target. If 'auto', type is inferred from ``y``.
+       Type of target. If ``'auto'``, the type is inferred from ``y``.
+
+       .. note::
+
+          The type of target inferred with ``'auto'`` may not be the desired target type used for modeling. For example, if the target consists of integers between 0 and 100, then the type is inferred as ``'multiclass'``, even though the problem is a regression. In that case, set ``target_type='continuous'`` explicitly to specify a regression problem. The selected target type can be checked with the ``target_type_`` attribute.
 
    smooth : 'auto' or float >= 0.0, default='auto'
-       The amount of mixing of the category target average and the overall target average. A higher value leads to more regularisation towards the global mean.
+       The amount of mixing of the category target average and the overall target average. A higher value leads to more regularisation towards the global mean. If ``'auto'``, the smoothing value is determined by an empirical Bayes estimate.
 
    cv : int, default=5
-       Determines the number of cross-validation folds used to encode the training data during :meth:`fit_transform`.
+       Determines the number of cross-validation folds used to encode the training data during :meth:`fit_transform`. It accepts an integer specifying the number of folds. :class:`~sklearn.model_selection.KFold` is used for continuous targets and :class:`~sklearn.model_selection.StratifiedKFold` is used for all other target types.
 
    shuffle : bool, default=True
-       Whether to shuffle the data before splitting it into folds during :meth:`fit_transform`.
+       Whether to shuffle the data before splitting it into folds during :meth:`fit_transform`. Note that the samples within each split are not shuffled. This parameter only applies when ``cv`` is an integer.
 
    random_state : int, RandomState instance or None, default=None
        Controls the pseudo-random generator used to shuffle the data.
@@ -37,6 +41,9 @@ snapml.preprocessing.TargetEncoder
 
    encodings_ : list of ndarray
        Encodings learned for each feature category.
+
+   target_type_ : str
+       Type of target. It is the inferred type if ``target_type='auto'``, otherwise the type explicitly specified by the user. One of ``'binary'``, ``'multiclass'`` or ``'continuous'``.
 
    target_mean_ : float
        The overall mean of the target.
@@ -82,7 +89,9 @@ snapml.preprocessing.TargetEncoder
 
    .. py:method:: fit_transform(X, y)
 
-      Fit to data, then transform it using cross-validation.
+      Fit to data, then transform it.
+
+      The fit and transform are done using cross-fitting, which prevents target leakage and overfitting during training. The training data is split into ``cv`` folds; the encodings used to transform each fold are learned on the remaining folds. As a result, ``fit_transform(X, y)`` does not yield the same result as ``fit(X, y).transform(X)``, and ``fit_transform`` should be used to encode the training data.
 
       :param X: The data to encode.
       :type X: array-like of shape ``(n_samples, n_features)``
@@ -95,7 +104,7 @@ snapml.preprocessing.TargetEncoder
 
       Get output feature names for transformation.
 
-      :param input_features: Input features. If None, feature names seen during :meth:`fit` are used.
+      :param input_features: Not used; present for API consistency. The names are taken from ``feature_names_in_`` if it is defined; otherwise the default names ``[x0, x1, ..., x(n_features_in_ - 1)]`` are generated. For a multiclass target the names are expanded to ``<feature>_<class>``.
       :type input_features: array-like of str or None, default=None
       :returns: **feature_names_out** -- Transformed feature names.
       :rtype: ndarray of str objects
@@ -115,15 +124,6 @@ snapml.preprocessing.TargetEncoder
       :type deep: bool, default=True
       :returns: **params** -- Parameter names mapped to their values.
       :rtype: dict
-
-   .. py:method:: set_fit_request(*, sample_weight='$UNCHANGED$')
-
-      Request metadata passed to the ``fit`` method.
-
-      :param sample_weight: Metadata routing for ``sample_weight`` parameter in ``fit``.
-      :type sample_weight: bool, None, or str, default='$UNCHANGED$'
-      :returns: **self** -- Estimator instance.
-      :rtype: object
 
    .. py:method:: set_num_threads(n=4)
 

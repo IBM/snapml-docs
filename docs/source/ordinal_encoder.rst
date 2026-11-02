@@ -34,7 +34,9 @@ snapml.preprocessing.OrdinalEncoder
        * If ``float``, categories with a smaller cardinality than ``min_frequency * n_samples`` will be considered infrequent.
 
    max_categories : int, default=None
-       Specifies an upper limit to the number of output features for each input feature. It considers the most frequent categories first.
+       Specifies an upper limit to the number of output categories for each input feature when considering infrequent categories. If there are infrequent categories, ``max_categories`` includes the category representing the infrequent categories along with the frequent categories. If ``None``, there is no limit to the number of output features.
+
+       ``max_categories`` do **not** take into account missing or unknown categories. Setting ``unknown_value`` or ``encoded_missing_value`` to an integer will increase the number of unique integer codes by one each. This can result in up to ``max_categories + 2`` integer codes.
 
    Attributes
    ----------
@@ -98,7 +100,10 @@ snapml.preprocessing.OrdinalEncoder
 
       Get output feature names for transformation.
 
-      :param input_features: Input features. If None, feature names seen during :meth:`fit` are used.
+      :param input_features: Input features.
+
+         * If ``input_features is None``, then ``feature_names_in_`` is used as input feature names if it is defined. If ``feature_names_in_`` is not defined, then the default names ``[x0, x1, ..., x(n_features_in_ - 1)]`` are generated based on the number of input features.
+         * If ``input_features`` is an array-like, then its length must equal ``n_features_in_``; otherwise a ``ValueError`` is raised. The supplied names are returned as the output feature names.
       :type input_features: array-like of str or None, default=None
       :returns: **feature_names_out** -- Transformed feature names.
       :rtype: ndarray of str objects
@@ -127,15 +132,6 @@ snapml.preprocessing.OrdinalEncoder
       :type X: array-like of shape ``(n_samples, n_features)``
       :returns: **X_tr** -- Inverted original categories.
       :rtype: ndarray of shape ``(n_samples, n_features)``
-
-   .. py:method:: set_fit_request(*, sample_weight='$UNCHANGED$')
-
-      Request metadata passed to the ``fit`` method.
-
-      :param sample_weight: Metadata routing for ``sample_weight`` parameter in ``fit``.
-      :type sample_weight: bool, None, or str, default='$UNCHANGED$'
-      :returns: **self** -- Estimator instance.
-      :rtype: object
 
    .. py:method:: set_num_threads(n=4)
 

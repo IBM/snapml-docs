@@ -1,7 +1,7 @@
 snapml.preprocessing.KBinsDiscretizer
 =====================================
 
-.. py:class:: snapml.preprocessing.KBinsDiscretizer(n_bins=5, *, encode='onehot', strategy='quantile', quantile_method='averaged_inverted_cdf', dtype=None, subsample=200000, random_state=None)
+.. py:class:: snapml.preprocessing.KBinsDiscretizer(n_bins=5, *, encode='onehot', strategy='quantile', dtype=None, subsample=200000, random_state=None)
 
    Bin continuous data into intervals.
 
@@ -26,9 +26,6 @@ snapml.preprocessing.KBinsDiscretizer
        * ``'quantile'`` : All bins in each feature have the same number of points.
        * ``'kmeans'`` : Values in each bin have the same nearest center of a 1D k-means cluster.
 
-   quantile_method : str, default='averaged_inverted_cdf'
-       Method used to compute the quantiles when ``strategy='quantile'``. Supported quantile estimation methods are compatible with NumPy's ``percentile`` / ``quantile`` method parameter (e.g. ``'averaged_inverted_cdf'``, ``'inverted_cdf'``, ``'averaged_weibull'``, ``'closest_observation'``, etc.).
-
    dtype : {np.float32, np.float64}, default=None
        The desired dtype for output. If None, output dtype is ``np.float64``.
 
@@ -41,16 +38,16 @@ snapml.preprocessing.KBinsDiscretizer
    Attributes
    ----------
    bin_edges_ : ndarray of ndarray of shape (n_features)
-       The edges of each bin. Contain arrays of shape ``(n_bins + 1)``.
+       The edges of each bin. Contain arrays of shape ``(n_bins_ + 1)``. A feature with identical values in all samples gets a single bin with edges ``[-inf, inf]`` and a warning is raised.
 
    n_bins_ : ndarray of shape (n_features), dtype=np.int_
-       Number of bins for each feature.
+       Number of bins for each feature. Bins with widths less than or equal to ``1e-8`` are removed with a warning, so ``n_bins_`` can be smaller than the requested ``n_bins``. With ``strategy='kmeans'`` only the narrow bins are removed; with ``strategy='quantile'`` the feature collapses to a single bin ``[-inf, inf]``.
 
    n_features_in_ : int
        Number of features seen during :meth:`fit`.
 
    feature_names_in_ : ndarray of shape (n_features_in_)
-       Names of features seen during :meth:`fit`. Defined only when ``X`` has feature names that are all strings.
+       Names of features seen during :meth:`fit`. Defined only when the input ``X`` has feature names that are all strings.
 
    See Also
    --------
@@ -88,7 +85,7 @@ snapml.preprocessing.KBinsDiscretizer
    Methods
    -------
 
-   .. py:method:: fit(X, y=None)
+   .. py:method:: fit(X, y=None, sample_weight=None)
 
       Fit the estimator on data ``X``.
 
@@ -96,6 +93,8 @@ snapml.preprocessing.KBinsDiscretizer
       :type X: array-like
       :param y: Ignored. This parameter exists only for compatibility.
       :type y: None
+      :param sample_weight: Sample weights. A ``ValueError`` is raised if provided with ``strategy='uniform'``. With ``strategy='kmeans'`` they are passed to the k-means fit.
+      :type sample_weight: array-like of shape ``(n_samples,)``, default=None
       :returns: **self** -- Fitted estimator.
       :rtype: object
 
@@ -114,7 +113,10 @@ snapml.preprocessing.KBinsDiscretizer
 
       Get output feature names for transformation.
 
-      :param input_features: Input features. If None, feature names seen during :meth:`fit` are used.
+      :param input_features: Input features.
+
+         * If ``input_features is None``, then ``feature_names_in_`` is used as input feature names if it is defined. If ``feature_names_in_`` is not defined, then the default names ``[x0, x1, ..., x(n_features_in_ - 1)]`` are generated based on the number of input features.
+         * If ``input_features`` is an array-like, then it must match ``feature_names_in_`` if ``feature_names_in_`` is defined; otherwise a ``ValueError`` is raised.
       :type input_features: array-like of str or None, default=None
       :returns: **feature_names_out** -- Transformed feature names.
       :rtype: ndarray of str objects
@@ -139,19 +141,26 @@ snapml.preprocessing.KBinsDiscretizer
 
       Transform discretized data back to original feature space.
 
+      Note that this function does not regenerate the original data due to discretization rounding: each bin index is mapped to the center of its bin, so the original values cannot be reconstructed exactly.
+
       :param Xt: Transformed data in the binned space.
       :type Xt: array-like of shape ``(n_samples, n_features)``
       :returns: **Xinv** -- Data with values corresponding to bin centers.
       :rtype: ndarray
 
-   .. py:method:: set_fit_request(*, sample_weight='$UNCHANGED$')
+   .. py:method:: set_fit_request(*, sample_weight=None)
 
       Request metadata passed to the ``fit`` method.
 
-      Note that this method is only relevant if metadata routing is enabled.
+      Note that this method is only relevant if metadata routing is enabled (``sklearn.set_config(enable_metadata_routing=True)``). A ``RuntimeError`` is raised otherwise.
 
-      :param sample_weight: Metadata routing for ``sample_weight`` parameter in ``fit``.
-      :type sample_weight: bool, None, or str, default='$UNCHANGED$'
+      :param sample_weight: Metadata routing for ``sample_weight`` parameter in ``fit``. Supported values:
+
+         * ``True`` : Metadata is requested and passed to ``fit`` when provided. The request is ignored if the metadata is not provided.
+         * ``False`` : Metadata is not requested and the meta-estimator does not pass it to ``fit``.
+         * ``None`` : Metadata is not requested, and the meta-estimator raises an error if the user provides it.
+         * ``str`` : Metadata should be passed to the meta-estimator with this given alias instead of the original name.
+      :type sample_weight: bool, None, or str, default=None
       :returns: **self** -- Estimator instance.
       :rtype: object
 
